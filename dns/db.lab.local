@@ -1,0 +1,58 @@
+$TTL 604800
+@   IN  SOA ns.lab.local. admin.lab.local. (
+        5         ; Serial
+        604800    ; Refresh
+        86400     ; Retry
+        2419200   ; Expire
+        604800 )  ; Negative Cache TTL
+;
+@       IN  NS    ns.lab.local.
+ns      IN  A     172.25.0.2
+
+; Główna strona i reverse proxy
+@       IN  A     172.25.0.10
+www     IN  A     172.25.0.10
+
+; Virtual Hosts - wszystkie wskazują na reverse proxy
+site1   IN  A     172.25.0.10
+site2   IN  A     172.25.0.10
+site3   IN  A     172.25.0.10
+
+; CI/CD Platform aliases
+jenkins IN  A     172.25.0.10
+ci      IN  A     172.25.0.10
+
+; API Gateway aliases
+api     IN  A     172.25.0.10
+gateway IN  A     172.25.0.10
+
+; Admin Portal aliases
+admin   IN  A     172.25.0.10
+panel   IN  A     172.25.0.10
+
+; Blog Platform
+blog    IN  A     172.25.0.10
+wordpress IN A    172.25.0.10
+
+; E-commerce Store
+shop    IN  A     172.25.0.10
+store   IN  A     172.25.0.10
+ecommerce IN A    172.25.0.10
+
+; Monitoring Dashboard
+monitor IN  A     172.25.0.10
+grafana IN  A     172.25.0.10
+metrics IN  A     172.25.0.10
+
+; WordPress CMS
+wp      IN  A     172.25.0.10
+cms     IN  A     172.25.0.10
+
+; Direct access to services (for debugging)
+direct-site1  IN  A  172.25.0.4
+direct-site2  IN  A  172.25.0.5
+direct-site3  IN  A  172.25.0.6
+direct-blog   IN  A  172.25.0.7
+direct-shop   IN  A  172.25.0.8
+direct-monitor IN A  172.25.0.9
+direct-wp     IN  A  172.25.0.11

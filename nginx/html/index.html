@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Virtual Hosts Lab - Homepage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            border-bottom: 3px solid #007acc;
+            padding-bottom: 10px;
+        }
+        .vhost-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .vhost-card {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #007acc;
+        }
+        .vhost-title {
+            color: #007acc;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .vhost-domains {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        .instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .dns-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        .wordpress-info {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Enterprise Virtual Hosts Lab with WordPress</h1>
+        
+        <div class="instructions">
+            <h3>📋 Testing Instructions:</h3>
+            <ol>
+                <li>Set DNS server to <code>172.25.0.2</code> or add entries to <code>/etc/hosts</code></li>
+                <li>Alternatively use <code>curl -H "Host: domain.lab.local" http://172.25.0.10</code></li>
+                <li>Test different virtual hosts using the domains below</li>
+                <li>All services support HTTPS with automatic HTTP→HTTPS redirects</li>
+            </ol>
+        </div>
+
+        <div class="dns-info">
+            <h3>🔧 Network Configuration:</h3>
+            <p>DNS Server: <code>172.25.0.2:53</code></p>
+            <p>Reverse Proxy: <code>172.25.0.10:80/443</code></p>
+            <p>Main Domain: <code>lab.local</code></p>
+            <p>Network Subnet: <code>172.25.0.0/24</code></p>
+        </div>
+
+        <div class="wordpress-info">
+            <h3>🎯 WordPress CMS:</h3>
+            <p><strong>URL:</strong> <a href="https://wp.lab.local" target="_blank">https://wp.lab.local</a></p>
+            <p><strong>Database:</strong> wordpress (MySQL)</p>
+            <p><strong>Admin Panel:</strong> <a href="https://wp.lab.local/wp-admin" target="_blank">https://wp.lab.local/wp-admin</a></p>
+            <p>Complete WordPress 6.4 installation with PHP 8.2 and SSL support.</p>
+        </div>
+
+        <div class="vhost-grid">
+            <div class="vhost-card">
+                <div class="vhost-title">🔧 CI/CD Platform (Jenkins-like)</div>
+                <div class="vhost-domains">
+                    site1.lab.local<br>
+                    jenkins.lab.local<br>
+                    ci.lab.local
+                </div>
+                <p>Simulates CI/CD platform with builds and deployments.</p>
+            </div>
+
+            <div class="vhost-card">
+                <div class="vhost-title">🚀 API Gateway</div>
+                <div class="vhost-domains">
+                    site2.lab.local<br>
+                    api.lab.local<br>
+                    gateway.lab.local
+                </div>
+                <p>REST API endpoints with various services.</p>
+            </div>
+
+            <div class="vhost-card">
+                <div class="vhost-title">👨‍💼 Admin Portal</div>
+                <div class="vhost-domains">
+                    site3.lab.local<br>
+                    admin.lab.local<br>
+                    panel.lab.local
+                </div>
+                <p>Administrative panel with system management.</p>
+            </div>
+
+            <div class="vhost-card">
+                <div class="vhost-title">📝 Blog Platform</div>
+                <div class="vhost-domains">
+                    blog.lab.local
+                </div>
+                <p>CMS/Blog platform with articles and comments.</p>
+            </div>
+
+            <div class="vhost-card">
+                <div class="vhost-title">🛒 E-commerce Store</div>
+                <div class="vhost-domains">
+                    shop.lab.local<br>
+                    store.lab.local<br>
+                    ecommerce.lab.local
+                </div>
+                <p>Online store with product catalog and MySQL backend.</p>
+            </div>
+
+            <div class="vhost-card">
+                <div class="vhost-title">📊 Monitoring Dashboard</div>
+                <div class="vhost-domains">
+                    monitor.lab.local<br>
+                    grafana.lab.local<br>
+                    metrics.lab.local
+                </div>
+                <p>Dashboard with metrics and monitoring data.</p>
+            </div>
+
+            <div class="vhost-card">
+                <div class="vhost-title">🎯 WordPress CMS</div>
+                <div class="vhost-domains">
+                    wp.lab.local<br>
+                    wordpress.lab.local<br>
+                    cms.lab.local
+                </div>
+                <p>Full WordPress installation with MySQL database and SSL.</p>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>🧪 Testing Examples:</h3>
+            <p><code>curl -k -H "Host: jenkins.lab.local" https://172.25.0.10</code></p>
+            <p><code>curl -k -H "Host: api.lab.local" https://172.25.0.10/api/status</code></p>
+            <p><code>curl -k -H "Host: wp.lab.local" https://172.25.0.10</code></p>
+            <p><code>curl -k -H "Host: shop.lab.local" https://172.25.0.10/api/products</code></p>
+        </div>
+
+        <div class="dns-info">
+            <h3>📊 Monitoring & Management:</h3>
+            <p><strong>Grafana:</strong> <a href="http://172.25.0.31:3000" target="_blank">http://172.25.0.31:3000</a> (admin/grafana123)</p>
+            <p><strong>Prometheus:</strong> <a href="http://172.25.0.30:9090" target="_blank">http://172.25.0.30:9090</a></p>
+            <p><strong>cAdvisor:</strong> <a href="http://172.25.0.33:8080" target="_blank">http://172.25.0.33:8080</a></p>
+        </div>
+    </div>
+</body>
+</html>

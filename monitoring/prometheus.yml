@@ -1,0 +1,55 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node Exporter for system metrics
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['172.25.0.32:9100']
+
+  # cAdvisor for container metrics
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['172.25.0.33:8080']
+
+  # Nginx metrics (if nginx-prometheus-exporter was added)
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['172.25.0.10:9113']
+    scrape_interval: 5s
+
+  # Database metrics
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets: ['172.25.0.20:9187']
+
+  - job_name: 'mysql-exporter' 
+    static_configs:
+      - targets: ['172.25.0.22:9104']
+
+  - job_name: 'redis-exporter'
+    static_configs:
+      - targets: ['172.25.0.21:9121']
+
+  # Application metrics (mock endpoints)
+  - job_name: 'lab-services'
+    static_configs:
+      - targets: 
+        - '172.25.0.4:80'   # site1
+        - '172.25.0.5:80'   # site2  
+        - '172.25.0.6:80'   # site3
+        - '172.25.0.7:80'   # blog
+        - '172.25.0.8:80'   # shop
+        - '172.25.0.9:80'   # monitor
+    metrics_path: '/metrics'
+    scrape_interval: 30s
