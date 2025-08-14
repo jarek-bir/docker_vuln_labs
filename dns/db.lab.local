@@ -48,6 +48,11 @@ metrics IN  A     172.25.0.10
 wp      IN  A     172.25.0.10
 cms     IN  A     172.25.0.10
 
+; DVWA - Vulnerable Web App
+dvwa    IN  A     172.25.0.10
+vulnapp IN  A     172.25.0.10
+hacklab IN  A     172.25.0.10
+
 ; Direct access to services (for debugging)
 direct-site1  IN  A  172.25.0.4
 direct-site2  IN  A  172.25.0.5
@@ -56,3 +61,4 @@ direct-blog   IN  A  172.25.0.7
 direct-shop   IN  A  172.25.0.8
 direct-monitor IN A  172.25.0.9
 direct-wp     IN  A  172.25.0.11
+direct-dvwa   IN  A  172.25.0.40

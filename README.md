@@ -1,23 +1,94 @@
-# 🌐 Enterprise Virtual Hosts Lab with WordPress
+# 🌐 Enterprise Virtual Hosts Lab with Security Tools
 
-A complete, enterprise-grade laboratory environment for learning and testing virtual hosts, reverse proxy, SSL/TLS, databases, monitoring, and WordPress CMS. This lab simulates a real production environment with multiple applications and services.
+A complete, enterprise-grade laboratory environment for learning and testing virtual hosts, reverse proxy, SSL/TLS, databases, monitoring, WordPress CMS, and **cybersecurity tools**. This lab simulates a real production environment with multiple applications, services, and intentional vulnerabilities for security testing and learning.
+
+## 🚨 SECURITY NOTICE
+
+**⚠️ FOR EDUCATIONAL USE ONLY ⚠️**
+
+This repository contains intentionally vulnerable applications and weak security configurations designed for learning cybersecurity concepts. **DO NOT USE IN PRODUCTION ENVIRONMENTS.**
+
+### Critical Security Warnings:
+- **EDUCATIONAL PURPOSE ONLY** - Contains intentional vulnerabilities for learning
+- **DEFAULT CREDENTIALS** - All services use weak/default passwords for demonstration
+- **SELF-SIGNED CERTIFICATES** - SSL certificates are for testing only
+- **NO SECURITY HARDENING** - Services configured for ease of use, not security
+- **EXPOSED SERVICES** - Multiple services exposed for lab access
 
 ## 📋 Table of Contents
 
-- [🚀 Quick Start](#quick-start)
-- [📁 Project Structure](#project-structure)
-- [🏗️ Architecture](#architecture)
-- [🌐 Virtual Hosts](#virtual-hosts)
-- [🔐 SSL/HTTPS](#sslhttps)
-- [🗄️ Databases](#databases)
-- [📊 Monitoring](#monitoring)
-- [🎯 WordPress Setup](#wordpress-setup)
-- [🧪 Testing](#testing)
-- [🔧 Management](#management)
-- [🛠️ Configuration](#configuration)
-- [📚 Technical Documentation](#technical-documentation)
-- [🔍 Troubleshooting](#troubleshooting)
-- [📝 Changelog](#changelog)
+- [🚀 Quick Start](#-quick-start)
+- [📁 Project Structure](#-project-structure)
+- [🏗️ Architecture](#️-architecture)
+- [🌐 Virtual Hosts](#-virtual-hosts)
+- [🔐 SSL/HTTPS](#-sslhttps)
+- [🗄️ Databases](#️-databases)
+- [📊 Monitoring](#-monitoring)
+- [🎯 WordPress Setup](#-wordpress-setup)
+- [🛡️ Security Labs](#️-security-labs)
+- [🔧 Security Tools](#-security-tools)
+- [🧪 Testing & Reconnaissance](#-testing--reconnaissance)
+- [🔧 Management](#-management)
+- [🛠️ Configuration](#️-configuration)
+- [📚 Technical Documentation](#-technical-documentation)
+- [🔍 Troubleshooting](#-troubleshooting)
+- [📝 Changelog](#-changelog)
+
+## 🚀 Quick Start
+
+### Requirements
+
+- Docker Engine 20.10+
+- Docker Compose 2.0+
+- Minimum 4GB RAM
+- Minimum 20GB free disk space
+
+### Installation and Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/jarek-bir/docker_vuln_labs.git
+cd docker_vuln_labs
+
+# Start the entire lab
+docker-compose up -d
+
+# Or use the helper script
+./scripts/start-lab.sh
+
+# Test all services
+./scripts/test-enterprise-lab.sh
+
+# Security reconnaissance
+./scripts/scan-network.sh
+```
+
+### First Steps
+
+1. **Main page:** http://172.25.0.10 (redirects to HTTPS)
+2. **Grafana dashboard:** http://172.25.0.31:3000 (admin/grafana123)
+3. **Prometheus metrics:** http://172.25.0.30:9090
+4. **WordPress setup:** https://wp.lab.local (setup wizard)
+5. **DVWA (Vulnerable App):** https://dvwa.lab.local (admin/password)
+
+### DNS Configuration
+
+Add to `/etc/hosts` for browser access:
+
+```bash
+# Core services
+172.25.0.10 lab.local www.lab.local
+172.25.0.10 site1.lab.local jenkins.lab.local ci.lab.local
+172.25.0.10 site2.lab.local api.lab.local gateway.lab.local
+172.25.0.10 site3.lab.local admin.lab.local panel.lab.local
+172.25.0.10 blog.lab.local
+172.25.0.10 shop.lab.local store.lab.local ecommerce.lab.local
+172.25.0.10 monitor.lab.local metrics.lab.local
+172.25.0.10 wp.lab.local wordpress.lab.local cms.lab.local
+
+# Security labs
+172.25.0.10 dvwa.lab.local vulnapp.lab.local hacklab.lab.local
+```
 
 ## 📁 Project Structure
 
@@ -27,12 +98,14 @@ docker_vuln_labs/
 ├── DISCLAIMER.md          # Security warnings and legal info
 ├── LICENSE               # MIT License
 ├── docker-compose.yml    # Main orchestration file
-├── .gitignore           # Git ignore rules
 │
-├── scripts/             # Lab management scripts
+├── scripts/             # Lab management and security scripts
 │   ├── start-lab.sh            # Start all services
 │   ├── test-enterprise-lab.sh  # Full lab testing
-│   └── test-vhosts.sh          # Virtual hosts testing
+│   ├── test-vhosts.sh          # Virtual hosts testing
+│   ├── scan-network.sh         # Network reconnaissance
+│   ├── security-scan.sh        # Security assessment
+│   └── kali-shell.sh           # Interactive security tools
 │
 ├── docs/                # Additional documentation
 │   ├── README-backup.md        # Backup documentation
@@ -48,6 +121,7 @@ docker_vuln_labs/
 ├── nginx/               # Reverse proxy configuration
 │   ├── reverse-proxy.conf      # Main proxy config
 │   ├── *.conf                  # Individual vhost configs
+│   ├── dvwa.conf               # DVWA virtual host
 │   ├── html/                   # Static web content
 │   └── ssl/                    # SSL certificates
 │
@@ -65,52 +139,6 @@ docker_vuln_labs/
 └── whois/               # Custom whois service
     ├── Dockerfile              # Whois container
     └── whois-server.py         # Python whois server
-```
-
-## 🚀 Quick Start
-
-### Requirements
-
-- Docker Engine 20.10+
-- Docker Compose 2.0+
-- Minimum 4GB RAM
-- Minimum 15GB free disk space
-
-### Installation and Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/jarek-bir/docker_vuln_labs.git
-cd docker_vuln_labs
-
-# Start the entire lab
-docker-compose up -d
-
-# Or use the helper script
-./scripts/start-lab.sh
-
-# Test all services
-./scripts/test-enterprise-lab.sh
-```
-
-### First Steps
-
-1. **Open main page:** <http://172.25.0.10>
-2. **Grafana dashboard:** <http://172.25.0.31:3000> (admin/grafana123)
-3. **Prometheus metrics:** <http://172.25.0.30:9090>
-4. **WordPress setup:** <https://wp.lab.local> (setup wizard)
-5. **Add to /etc/hosts** (optional for browser access):
-
-```bash
-# Add these entries to your /etc/hosts file
-172.25.0.10 lab.local www.lab.local
-172.25.0.10 site1.lab.local jenkins.lab.local ci.lab.local
-172.25.0.10 site2.lab.local api.lab.local gateway.lab.local
-172.25.0.10 site3.lab.local admin.lab.local panel.lab.local
-172.25.0.10 blog.lab.local
-172.25.0.10 shop.lab.local store.lab.local ecommerce.lab.local
-172.25.0.10 monitor.lab.local metrics.lab.local
-172.25.0.10 wp.lab.local wordpress.lab.local cms.lab.local
 ```
 
 ## 🏗️ Architecture
@@ -137,6 +165,15 @@ docker-compose up -d
 │  └─────────────────────────────────────────────────────────────┘ │
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────────┐ │
+│  │                 Security Labs                              │ │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐          │ │
+│  │  │  DVWA   │ │ Alpine  │ │ Ubuntu  │ │  Curl   │          │ │
+│  │  │ (.40)   │ │ Tools   │ │ Tools   │ │Scanner  │          │ │
+│  │  │  :80    │ │ (.50)   │ │ (.52)   │ │ (.53)   │          │ │
+│  │  └─────────┘ └─────────┘ └─────────┘ └─────────┘          │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                                                                 │
+│  ┌─────────────────────────────────────────────────────────────┐ │
 │  │                   Database Layer                           │ │
 │  │  ┌───────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐        │ │
 │  │  │PostgreSQL │ │  MySQL  │ │ MongoDB │ │  Redis  │        │ │
@@ -157,12 +194,15 @@ docker-compose up -d
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-### Service Overview
+### Complete Service Overview
 
 | Service | Container | IP | Port | Description |
 |---------|-----------|----|----- |-------------|
+| **INFRASTRUCTURE** | | | | |
 | DNS | lab-dns | 172.25.0.2 | 53/udp | BIND9 DNS Server |
 | WHOIS | lab-whois | 172.25.0.3 | 43 | Custom WHOIS Server |
+| Reverse Proxy | lab-reverse-proxy | 172.25.0.10 | 80,443 | SSL Termination |
+| **VIRTUAL HOSTS** | | | | |
 | Virtual Host 1 | lab-site1 | 172.25.0.4 | 80 | CI/CD Platform |
 | Virtual Host 2 | lab-site2 | 172.25.0.5 | 80 | API Gateway |
 | Virtual Host 3 | lab-site3 | 172.25.0.6 | 80 | Admin Portal |
@@ -170,11 +210,18 @@ docker-compose up -d
 | Shop | lab-shop | 172.25.0.8 | 80 | E-commerce Store |
 | Monitor | lab-monitor | 172.25.0.9 | 80 | Monitoring Dashboard |
 | WordPress | lab-wordpress | 172.25.0.11 | 80 | WordPress CMS |
-| Reverse Proxy | lab-reverse-proxy | 172.25.0.10 | 80,443 | SSL Termination |
+| **SECURITY LABS** | | | | |
+| DVWA | lab-dvwa | 172.25.0.40 | 80 | Damn Vulnerable Web App |
+| **SECURITY TOOLS** | | | | |
+| Alpine Tools | lab-alpine-tools | 172.25.0.50 | - | Nmap, Curl, Wget |
+| Ubuntu Tools | lab-ubuntu-tools | 172.25.0.52 | - | Full Security Toolkit |
+| Curl Scanner | lab-curl-scanner | 172.25.0.53 | - | HTTP Testing |
+| **DATABASES** | | | | |
 | PostgreSQL | lab-postgres | 172.25.0.20 | 5432 | Admin Database |
 | Redis | lab-redis | 172.25.0.21 | 6379 | Cache Store |
-| MySQL | lab-mysql | 172.25.0.22 | 3306 | E-commerce + WordPress DB |
+| MySQL | lab-mysql | 172.25.0.22 | 3306 | E-commerce + WordPress + DVWA |
 | MongoDB | lab-mongodb | 172.25.0.23 | 27017 | Blog Database |
+| **MONITORING** | | | | |
 | Prometheus | lab-prometheus | 172.25.0.30 | 9090 | Metrics Collection |
 | Grafana | lab-grafana | 172.25.0.31 | 3000 | Monitoring Dashboard |
 | Node Exporter | lab-node-exporter | 172.25.0.32 | 9100 | System Metrics |
@@ -184,27 +231,29 @@ docker-compose up -d
 
 ### Available Virtual Hosts
 
-| Virtual Host | URL | Purpose | Backend |
-|-------------|-----|---------|---------|
-| Main Site | <https://lab.local> | Laboratory homepage | Static HTML |
-| CI/CD Platform | <https://site1.lab.local><br/><https://jenkins.lab.local> | Continuous Integration | Nginx |
-| API Gateway | <https://site2.lab.local><br/><https://api.lab.local> | API Management | Nginx |
-| Admin Portal | <https://site3.lab.local><br/><https://admin.lab.local> | Administration | Nginx |
-| Blog Platform | <https://blog.lab.local> | Content Management | Nginx |
-| E-commerce | <https://shop.lab.local><br/><https://store.lab.local> | Online Store | Nginx |
-| Monitoring | <https://monitor.lab.local><br/><https://metrics.lab.local> | Metrics Dashboard | Nginx |
-| WordPress CMS | <https://wp.lab.local><br/><https://cms.lab.local> | WordPress Site | Apache + PHP |
+| Virtual Host | URL | Purpose | Backend | Security Level |
+|-------------|-----|---------|---------|----------------|
+| Main Site | https://lab.local | Laboratory homepage | Static HTML | Medium |
+| CI/CD Platform | https://jenkins.lab.local | Continuous Integration | Nginx | Medium |
+| API Gateway | https://api.lab.local | API Management | Nginx | Medium |
+| Admin Portal | https://admin.lab.local | Administration | Nginx | Medium |
+| Blog Platform | https://blog.lab.local | Content Management | Nginx | Medium |
+| E-commerce | https://shop.lab.local | Online Store | Nginx | Medium |
+| Monitoring | https://monitor.lab.local | Metrics Dashboard | Nginx | Medium |
+| WordPress CMS | https://wp.lab.local | WordPress Site | Apache + PHP | Low |
+| **DVWA** | **https://dvwa.lab.local** | **Vulnerable Web App** | **Apache + PHP** | **VERY LOW** |
 
 ### Domain Aliases
 
 Each virtual host supports multiple domain aliases for testing different scenarios:
 
-- **Jenkins/CI/CD**: `site1.lab.local`, `jenkins.lab.local`, `ci.lab.local`
-- **API Gateway**: `site2.lab.local`, `api.lab.local`, `gateway.lab.local`
-- **Admin Portal**: `site3.lab.local`, `admin.lab.local`, `panel.lab.local`
+- **Jenkins/CI/CD**: `jenkins.lab.local`, `ci.lab.local`
+- **API Gateway**: `api.lab.local`, `gateway.lab.local`
+- **Admin Portal**: `admin.lab.local`, `panel.lab.local`
 - **E-commerce**: `shop.lab.local`, `store.lab.local`, `ecommerce.lab.local`
 - **Monitoring**: `monitor.lab.local`, `grafana.lab.local`, `metrics.lab.local`
 - **WordPress**: `wp.lab.local`, `wordpress.lab.local`, `cms.lab.local`
+- **DVWA**: `dvwa.lab.local`, `vulnapp.lab.local`, `hacklab.lab.local`
 
 ## 🔐 SSL/HTTPS
 
@@ -228,19 +277,20 @@ openssl x509 -in nginx/ssl/lab.crt -text -noout
 # - lab.local
 ```
 
-### HTTPS URLs
-
-All services are accessible via HTTPS:
-
-- <https://lab.local> - Main site
-- <https://wp.lab.local> - WordPress
-- <https://shop.lab.local> - E-commerce
-- <https://api.lab.local> - API Gateway
-- And all other virtual hosts...
-
 ## 🗄️ Databases
 
 ### Database Services
+
+#### MySQL (Multi-purpose Database)
+
+- **Container**: lab-mysql
+- **Port**: 3306
+- **Databases**: 
+  - `ecommerce` (shopuser/shoppass123)
+  - `wordpress` (wpuser/wppass123)
+  - `dvwa` (dvwauser/dvwapass123)
+- **Root Password**: rootpass123
+- **Purpose**: E-commerce, WordPress, DVWA
 
 #### PostgreSQL (Admin Database)
 
@@ -250,16 +300,6 @@ All services are accessible via HTTPS:
 - **User**: labuser
 - **Password**: labpass123
 - **Purpose**: User management, admin data
-
-#### MySQL (E-commerce + WordPress)
-
-- **Container**: lab-mysql
-- **Port**: 3306
-- **Databases**: ecommerce, wordpress
-- **Users**:
-  - shopuser/shoppass123 (e-commerce)
-  - wpuser/wppass123 (WordPress)
-- **Purpose**: Product catalog, orders, WordPress content
 
 #### MongoDB (Blog Database)
 
@@ -280,32 +320,24 @@ All services are accessible via HTTPS:
 ### Database Schemas
 
 #### E-commerce Schema (MySQL)
-
 ```sql
 -- Products, customers, orders, order_items tables
 -- Sample data included for testing
 ```
 
 #### WordPress Schema (MySQL)
-
 ```sql
 -- Standard WordPress tables created automatically
 -- Database: wordpress
 -- User: wpuser
 ```
 
-#### Admin Schema (PostgreSQL)
-
+#### DVWA Schema (MySQL)
 ```sql
--- Users, roles, permissions, audit_logs tables
--- Enterprise admin functionality
-```
-
-#### Blog Schema (MongoDB)
-
-```javascript
-// Collections: posts, comments, categories, tags
-// Document-based content management
+-- DVWA tables created automatically
+-- Database: dvwa
+-- User: dvwauser
+-- Intentionally vulnerable configurations
 ```
 
 ## 📊 Monitoring
@@ -313,50 +345,32 @@ All services are accessible via HTTPS:
 ### Monitoring Stack
 
 #### Prometheus (Metrics Collection)
-
-- **URL**: <http://172.25.0.30:9090>
+- **URL**: http://172.25.0.30:9090
 - **Purpose**: Time-series metrics collection
 - **Targets**: All containers, system metrics
 - **Retention**: 200 hours
 
 #### Grafana (Dashboard)
-
-- **URL**: <http://172.25.0.31:3000>
+- **URL**: http://172.25.0.31:3000
 - **Credentials**: admin/grafana123
 - **Dashboards**: Pre-configured monitoring dashboards
 - **Data Source**: Prometheus
 
 #### Node Exporter (System Metrics)
-
-- **URL**: <http://172.25.0.32:9100>
+- **URL**: http://172.25.0.32:9100
 - **Purpose**: Host system metrics
 - **Metrics**: CPU, memory, disk, network
 
 #### cAdvisor (Container Metrics)
-
-- **URL**: <http://172.25.0.33:8080>
+- **URL**: http://172.25.0.33:8080
 - **Purpose**: Container resource usage
 - **Metrics**: Container CPU, memory, network, disk
-
-### Available Metrics
-
-- **System Metrics**: CPU usage, memory utilization, disk I/O
-- **Container Metrics**: Resource consumption per container
-- **Network Metrics**: Traffic, connections, errors
-- **Application Metrics**: HTTP requests, response times
-
-### Grafana Dashboards
-
-1. **System Overview**: Host system performance
-2. **Container Monitoring**: Docker containers health
-3. **Network Analysis**: Traffic patterns and performance
-4. **Application Performance**: Service-specific metrics
 
 ## 🎯 WordPress Setup
 
 ### WordPress Installation
 
-1. **Access WordPress**: <https://wp.lab.local>
+1. **Access WordPress**: https://wp.lab.local
 2. **Database Configuration**:
    - Database Name: `wordpress`
    - Username: `wpuser`
@@ -379,84 +393,202 @@ All services are accessible via HTTPS:
 - **Memory Limit**: 256MB
 - **Execution Time**: 300 seconds
 
-### WordPress URLs
+## 🛡️ Security Labs
 
-- **Frontend**: <https://wp.lab.local>
-- **Admin Panel**: <https://wp.lab.local/wp-admin>
-- **Login**: Use your admin credentials
+### DVWA (Damn Vulnerable Web Application)
 
-### WordPress Database
+**DVWA** is an intentionally vulnerable web application designed for learning web security concepts.
 
-The WordPress database is automatically created with:
+#### Access Information
+- **URL**: https://dvwa.lab.local
+- **Default Credentials**: admin/password
+- **Database**: Dedicated MySQL database
+- **Purpose**: Learn web vulnerabilities safely
 
-- Database: `wordpress`
-- Character Set: `utf8mb4`
-- Collation: `utf8mb4_unicode_ci`
-- User: `wpuser` with full privileges
+#### Available Vulnerabilities
 
-## 🧪 Testing
+| Vulnerability Type | Description | Learning Objective |
+|-------------------|-------------|-------------------|
+| **SQL Injection** | Database query manipulation | Learn about parameterized queries |
+| **XSS (Cross-Site Scripting)** | Client-side code injection | Input validation and output encoding |
+| **CSRF (Cross-Site Request Forgery)** | Unauthorized action execution | CSRF tokens and referrer validation |
+| **File Inclusion** | Local/Remote file inclusion | Input validation and file access controls |
+| **File Upload** | Malicious file upload | File type validation and sandboxing |
+| **Command Injection** | OS command execution | Input sanitization |
+| **Weak Session IDs** | Predictable session tokens | Secure session management |
+| **Insecure CAPTCHA** | Bypassable CAPTCHA implementation | CAPTCHA best practices |
 
-### Automated Testing
+#### Security Levels
+
+DVWA offers different security levels:
+- **Low**: No security measures (beginner-friendly)
+- **Medium**: Basic security measures with flaws
+- **High**: Better security with subtle vulnerabilities
+- **Impossible**: Properly secured (shows correct implementation)
+
+#### Setup Instructions
+
+1. Access https://dvwa.lab.local
+2. Click "Create / Reset Database"
+3. Login with admin/password
+4. Navigate through different vulnerability modules
+5. Start with "Low" security level
+
+#### Learning Resources
+
+- **DVWA Instructions**: Each module includes instructions
+- **Source Code**: View source to understand vulnerabilities
+- **Help**: Built-in help explains each vulnerability
+- **Security Levels**: Switch between levels to see differences
+
+## 🔧 Security Tools
+
+### Available Security Tools
+
+| Tool | Container | Purpose | Example Usage |
+|------|-----------|---------|---------------|
+| **Nmap** | lab-alpine-tools | Network/Port Scanner | `docker exec lab-alpine-tools nmap -sS 172.25.0.0/24` |
+| **Curl** | lab-alpine-tools | HTTP Testing | `docker exec lab-alpine-tools curl -I https://dvwa.lab.local` |
+| **Wget** | lab-alpine-tools | File Download/Testing | `docker exec lab-alpine-tools wget --spider https://wp.lab.local` |
+| **Netcat** | lab-ubuntu-tools | Network Testing | `docker exec lab-ubuntu-tools nc -zv 172.25.0.40 80` |
+| **Security Suite** | lab-ubuntu-tools | Full Toolkit | `docker exec -it lab-ubuntu-tools bash` |
+
+### Tool Descriptions
+
+#### Alpine Tools Container
+- **Lightweight** security tools container
+- **Pre-installed**: nmap, curl, wget
+- **Quick scans** and basic reconnaissance
+- **Low resource usage**
+
+#### Ubuntu Tools Container
+- **Comprehensive** security toolkit
+- **Pre-installed**: nmap, curl, wget, netcat, and more
+- **Interactive shell** for complex operations
+- **Full Linux environment**
+
+#### Curl Scanner Container
+- **Specialized** for HTTP/HTTPS testing
+- **Latest curl** with all features
+- **SSL/TLS testing** capabilities
+- **Header analysis**
+
+### Interactive Security Shell
 
 ```bash
-# Run comprehensive tests
-./test-enterprise-lab.sh
+# Access full security toolkit
+./scripts/kali-shell.sh
 
-# Test specific components
-./test-vhosts.sh
-
-# Manual service checks
-docker-compose ps
-docker-compose logs [service_name]
+# Or directly access containers
+docker exec -it lab-alpine-tools sh
+docker exec -it lab-ubuntu-tools bash
 ```
 
-### Test Scenarios
+## 🧪 Testing & Reconnaissance
 
-#### Virtual Host Testing
+### Automated Security Scripts
 
+#### Network Reconnaissance
 ```bash
-# Test all virtual hosts
-curl -H "Host: site1.lab.local" http://172.25.0.10
-curl -H "Host: wp.lab.local" http://172.25.0.10
-curl -H "Host: shop.lab.local" http://172.25.0.10
+# Comprehensive network scan
+./scripts/scan-network.sh
+
+# What it does:
+# - Network discovery (ping sweep)
+# - Port scanning of key targets
+# - Service version detection
+# - Basic vulnerability assessment
 ```
 
-#### SSL Testing
-
+#### Security Assessment
 ```bash
-# Test SSL connectivity
-openssl s_client -connect 172.25.0.10:443 -servername lab.local
-curl -k https://wp.lab.local
+# Target-specific security scan
+./scripts/security-scan.sh dvwa.lab.local
+
+# What it does:
+# - Detailed port scan
+# - Web application scanning
+# - SSL/TLS analysis
+# - HTTP header analysis
+```
+
+#### Interactive Security Environment
+```bash
+# Access security tools interactively
+./scripts/kali-shell.sh
+
+# Available tools in shell:
+# - nmap (network scanning)
+# - curl (web testing)
+# - wget (file operations)
+# - netcat (network utilities)
+# - And more security tools
+```
+
+### Manual Testing Examples
+
+#### Network Scanning
+```bash
+# Discover active hosts
+docker exec lab-alpine-tools nmap -sn 172.25.0.0/24
+
+# Scan specific target
+docker exec lab-alpine-tools nmap -sS -sV 172.25.0.40
+
+# Scan all open ports
+docker exec lab-alpine-tools nmap -p- 172.25.0.10
+```
+
+#### Web Application Testing
+```bash
+# Test web application headers
+docker exec lab-alpine-tools curl -I https://dvwa.lab.local
+
+# Test for common vulnerabilities
+docker exec lab-alpine-tools curl -X POST https://dvwa.lab.local/login.php
+
+# Check SSL configuration
+docker exec lab-alpine-tools curl -vI https://wp.lab.local
 ```
 
 #### Database Testing
-
 ```bash
-# Test database connections
-docker exec lab-mysql mysql -u wpuser -pwppass123 -e "SHOW DATABASES;"
-docker exec lab-postgres psql -U labuser -d labdb -c "\l"
-docker exec lab-mongodb mongosh --eval "show dbs"
+# Test database connectivity
+docker exec lab-ubuntu-tools nc -zv 172.25.0.22 3306
+
+# Check for default credentials (educational purpose)
+docker exec lab-ubuntu-tools curl -d "username=admin&password=password" https://dvwa.lab.local/login.php
 ```
 
-#### WordPress Testing
+### Security Testing Targets
 
-```bash
-# Test WordPress installation
-curl -I https://wp.lab.local
-curl -I https://wp.lab.local/wp-admin
-```
+| Target | URL | Purpose | Difficulty | Default Credentials |
+|--------|-----|---------|------------|-------------------|
+| **DVWA** | https://dvwa.lab.local | Web vulnerabilities | Beginner | admin/password |
+| **WordPress** | https://wp.lab.local | CMS security | Intermediate | Setup required |
+| **MySQL** | 172.25.0.22:3306 | Database security | Intermediate | root/rootpass123 |
+| **Redis** | 172.25.0.21:6379 | NoSQL security | Beginner | redispass123 |
+| **Weak Services** | Various | Misconfiguration | Beginner | See docker-compose.yml |
 
-### Performance Testing
+### Learning Objectives
 
-```bash
-# Load testing with curl
-for i in {1..100}; do
-    curl -s -o /dev/null -w "%{http_code}\n" https://wp.lab.local
-done
+#### Beginner Level
+1. **Network Discovery**: Learn to identify active hosts
+2. **Port Scanning**: Understand service enumeration
+3. **Basic Web Testing**: HTTP methods and responses
+4. **Default Credentials**: Recognize common weak passwords
 
-# Monitor resource usage
-docker stats
-```
+#### Intermediate Level
+1. **Vulnerability Assessment**: Systematic security testing
+2. **Web Application Security**: OWASP Top 10 vulnerabilities
+3. **Database Security**: SQL injection and privilege escalation
+4. **SSL/TLS Analysis**: Certificate and cipher analysis
+
+#### Advanced Level
+1. **Comprehensive Reconnaissance**: Multi-stage information gathering
+2. **Exploit Chaining**: Combining multiple vulnerabilities
+3. **Post-Exploitation**: Lateral movement and persistence
+4. **Defense Evasion**: Understanding detection and prevention
 
 ## 🔧 Management
 
@@ -470,248 +602,309 @@ docker-compose up -d
 docker-compose down
 
 # Restart specific service
-docker-compose restart wordpress
+docker-compose restart dvwa
 
 # View logs
-docker-compose logs -f wordpress
+docker-compose logs -f dvwa
 
-# Execute commands in containers
-docker exec -it lab-wordpress bash
-docker exec -it lab-mysql mysql -u root -p
+# Check service status
+docker-compose ps
+```
+
+### Security Lab Management
+
+```bash
+# Reset DVWA database
+docker exec lab-dvwa /bin/bash -c "cd /var/www/html && php setup.php"
+
+# Access DVWA container
+docker exec -it lab-dvwa bash
+
+# Reset WordPress
+docker-compose down
+docker volume rm docker_vuln_labs_wordpress_data
+docker-compose up -d wordpress
 ```
 
 ### Data Management
 
 ```bash
-# Backup WordPress data
-docker run --rm -v whois-lab_wordpress_data:/data -v $(pwd):/backup ubuntu tar czf /backup/wordpress-backup.tar.gz /data
-
-# Backup MySQL databases
-docker exec lab-mysql mysqldump -u root -prootpass123 --all-databases > mysql-backup.sql
+# Backup security lab data
+docker run --rm -v docker_vuln_labs_mysql_data:/data -v $(pwd):/backup ubuntu tar czf /backup/security-lab-backup.tar.gz /data
 
 # View volume usage
 docker volume ls
 docker system df
-```
 
-### Configuration Updates
-
-```bash
-# Reload nginx configuration
-docker exec lab-reverse-proxy nginx -s reload
-
-# Update WordPress configuration
-docker exec lab-wordpress wp config list --allow-root
-
-# Monitor services
-docker-compose top
+# Clean up old containers
+docker system prune -a
 ```
 
 ## 🛠️ Configuration
 
 ### Environment Variables
 
-Key environment variables for WordPress:
+Key environment variables for security services:
 
 ```yaml
+# DVWA Configuration
+MYSQL_HOSTNAME: lab-mysql
+MYSQL_DATABASE: dvwa
+MYSQL_USERNAME: dvwauser
+MYSQL_PASSWORD: dvwapass123
+
+# WordPress Configuration
 WORDPRESS_DB_HOST: lab-mysql:3306
 WORDPRESS_DB_USER: wpuser
 WORDPRESS_DB_PASSWORD: wppass123
 WORDPRESS_DB_NAME: wordpress
-WORDPRESS_TABLE_PREFIX: wp_
-WORDPRESS_DEBUG: 1
 ```
 
-### Volume Mounts
+### Security Configuration
 
-- `wordpress_data:/var/www/html` - WordPress files
-- `mysql_data:/var/lib/mysql` - MySQL data
-- `./wordpress/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini` - PHP configuration
+#### Intentionally Weak Security
+- **Default passwords** for educational purposes
+- **Disabled security features** in DVWA
+- **Permissive file permissions**
+- **Verbose error messages**
+- **No rate limiting**
+
+#### SSL Configuration
+```bash
+# SSL certificates location
+./nginx/ssl/lab.crt
+./nginx/ssl/lab.key
+
+# Certificate covers:
+# - *.lab.local
+# - lab.local
+```
 
 ### Network Configuration
 
 All services run on the `labnet` network (172.25.0.0/24):
-
-- Subnet: 172.25.0.0/24
-- Gateway: 172.25.0.1
-- DNS: 172.25.0.2
-
-### SSL Configuration
-
-SSL certificates are mounted from `./nginx/ssl/`:
-
-- Certificate: `lab.crt`
-- Private Key: `lab.key`
-- Covers: `*.lab.local` and `lab.local`
+- **Subnet**: 172.25.0.0/24
+- **Gateway**: 172.25.0.1
+- **DNS**: 172.25.0.2
+- **Isolated environment** for safe testing
 
 ## 📚 Technical Documentation
 
-### File Structure
+### Security Architecture
+
+#### Defense in Depth (Intentionally Absent)
+This lab intentionally lacks many security controls to demonstrate vulnerabilities:
+
+1. **No Web Application Firewall (WAF)**
+2. **No Intrusion Detection System (IDS)**
+3. **No Rate Limiting**
+4. **Default Credentials Everywhere**
+5. **Verbose Error Messages**
+6. **No Input Validation** (in vulnerable components)
+
+#### Monitoring and Logging
+- **Prometheus**: Metrics collection for performance monitoring
+- **Grafana**: Visualization of system health
+- **Container Logs**: Docker container logging
+- **No Security Monitoring**: Intentionally absent for educational purposes
+
+#### Network Security
+- **Isolated Docker Network**: Services cannot reach external networks without proxy
+- **Internal Communication**: All services communicate via internal network
+- **Exposed Services**: Only necessary ports exposed to host
+
+### File Structure Details
 
 ```text
-whois-lab/
-├── docker-compose.yml          # Main orchestration file
-├── start-lab.sh               # Lab startup script
-├── test-enterprise-lab.sh     # Testing script
-├── dns/                       # DNS configuration
-│   ├── named.conf            # BIND9 configuration
-│   └── db.lab.local          # DNS zone file
-├── nginx/                     # Nginx configurations
-│   ├── reverse-proxy.conf    # Main reverse proxy
-│   ├── site1.conf           # Virtual host 1
-│   ├── site2.conf           # Virtual host 2
-│   ├── site3.conf           # Virtual host 3
-│   ├── blog.conf            # Blog virtual host
-│   ├── shop.conf            # Shop virtual host
-│   ├── monitor.conf         # Monitor virtual host
-│   ├── html/                # Static web content
-│   └── ssl/                 # SSL certificates
-├── wordpress/                 # WordPress configuration
-│   └── uploads.ini          # PHP upload settings
-├── database/                  # Database initialization
-│   ├── init-mysql.sql       # MySQL setup
-│   ├── init-postgres.sql    # PostgreSQL setup
-│   └── init-mongo.js        # MongoDB setup
-├── monitoring/                # Monitoring configuration
-│   ├── prometheus.yml       # Prometheus config
-│   └── grafana/            # Grafana dashboards
-└── whois/                    # Custom WHOIS server
-    ├── Dockerfile
-    └── whois-server.py
+security-labs/
+├── nginx/
+│   ├── dvwa.conf           # DVWA virtual host configuration
+│   ├── reverse-proxy.conf  # Main reverse proxy with security headers
+│   └── ssl/               # SSL certificates for all domains
+├── database/
+│   └── init-mysql.sql     # Includes DVWA database setup
+├── scripts/
+│   ├── scan-network.sh    # Automated network reconnaissance
+│   ├── security-scan.sh   # Comprehensive security assessment
+│   └── kali-shell.sh      # Interactive security tools access
+└── monitoring/
+    └── prometheus.yml     # Monitoring configuration
 ```
 
-### Security Considerations
+### Security Considerations for Production
 
-1. **SSL/TLS**: All traffic encrypted with TLS 1.2+
-2. **Database Security**: Isolated databases with specific users
-3. **Network Isolation**: Docker network isolation
-4. **Access Control**: Service-specific authentication
-5. **Monitoring**: Comprehensive logging and monitoring
+**⚠️ NEVER use this configuration in production!**
 
-### Scalability
+To make this secure for production:
 
-- **Horizontal Scaling**: Add more virtual hosts easily
-- **Database Scaling**: Separate databases for different services
-- **Load Balancing**: Nginx reverse proxy with upstream pools
-- **Monitoring**: Prometheus for metrics collection
-
-### Backup Strategy
-
-1. **Volume Backups**: Regular backup of Docker volumes
-2. **Database Dumps**: Automated database backups
-3. **Configuration Backups**: Version control for configurations
-4. **Monitoring Data**: Prometheus data retention
+1. **Change All Default Passwords**
+2. **Remove Vulnerable Applications** (DVWA)
+3. **Enable Security Headers**
+4. **Implement WAF**
+5. **Add Rate Limiting**
+6. **Enable Security Monitoring**
+7. **Harden Database Configurations**
+8. **Use Valid SSL Certificates**
+9. **Implement Access Controls**
+10. **Enable Audit Logging**
 
 ## 🔍 Troubleshooting
 
-### Common Issues
+### Common Security Lab Issues
 
-#### WordPress Issues
+#### DVWA Issues
 
-**Problem**: WordPress installation fails
-
+**Problem**: DVWA database setup fails
 ```bash
-# Check WordPress container logs
-docker-compose logs wordpress
-
 # Check MySQL connection
-docker exec lab-wordpress wp db check --allow-root
+docker exec lab-dvwa mysql -h lab-mysql -u dvwauser -pdvwapass123 -e "SHOW DATABASES;"
 
-# Reset WordPress if needed
-docker-compose down
-docker volume rm whois-lab_wordpress_data
-docker-compose up -d
+# Reset DVWA database
+docker exec lab-dvwa /bin/bash -c "cd /var/www/html && php setup.php"
+
+# Check DVWA logs
+docker-compose logs dvwa
 ```
 
-**Problem**: File upload issues
-
+**Problem**: Cannot access DVWA
 ```bash
-# Check PHP configuration
-docker exec lab-wordpress php -i | grep upload
+# Check if container is running
+docker ps | grep dvwa
 
-# Verify uploads.ini is loaded
-docker exec lab-wordpress php -m
+# Test direct connection
+curl -I http://172.25.0.40
+
+# Check reverse proxy
+curl -H "Host: dvwa.lab.local" http://172.25.0.10
 ```
 
-#### Database Issues
+#### Security Tools Issues
 
-**Problem**: MySQL connection refused
-
+**Problem**: Nmap not working
 ```bash
-# Check MySQL status
-docker exec lab-mysql mysqladmin -u root -prootpass123 status
+# Install nmap in alpine tools
+docker exec lab-alpine-tools apk add --no-cache nmap
 
-# Check MySQL logs
-docker-compose logs mysql
+# Test nmap installation
+docker exec lab-alpine-tools nmap --version
 
-# Reset MySQL data if needed
-docker-compose down
-docker volume rm whois-lab_mysql_data
-docker-compose up -d
+# Alternative: use ubuntu tools
+docker exec lab-ubuntu-tools nmap --version
 ```
 
-#### SSL Issues
-
-**Problem**: SSL certificate errors
-
+**Problem**: Permission denied in security tools
 ```bash
-# Regenerate SSL certificates
-cd nginx/ssl
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-    -keyout lab.key -out lab.crt \
-    -subj "/CN=*.lab.local"
+# Check container permissions
+docker exec lab-alpine-tools id
 
-# Restart reverse proxy
-docker-compose restart reverse-proxy
+# Run as root if needed
+docker exec -u root lab-alpine-tools nmap -sS 172.25.0.40
 ```
 
 #### Network Issues
 
-**Problem**: Service connectivity issues
-
+**Problem**: Cannot reach services
 ```bash
-# Check network status
+# Check Docker network
 docker network ls
-docker network inspect whois-lab_labnet
+docker network inspect docker_vuln_labs_labnet
 
 # Test internal connectivity
-docker exec lab-wordpress ping lab-mysql
-docker exec lab-reverse-proxy ping lab-wordpress
+docker exec lab-alpine-tools ping lab-dvwa
+docker exec lab-alpine-tools curl http://172.25.0.40
 ```
 
-### Debugging Commands
-
+**Problem**: DNS resolution not working
 ```bash
-# Check all container status
-docker-compose ps
+# Test DNS server
+docker exec lab-alpine-tools nslookup dvwa.lab.local 172.25.0.2
 
-# View resource usage
-docker stats
+# Check DNS configuration
+docker exec lab-dns cat /etc/bind/db.lab.local
+```
 
-# Check logs for all services
-docker-compose logs
+### Security Testing Troubleshooting
 
-# Test internal DNS resolution
-docker exec lab-wordpress nslookup lab-mysql
+#### SSL Certificate Issues
+```bash
+# Test SSL connectivity
+openssl s_client -connect 172.25.0.10:443 -servername dvwa.lab.local
 
-# Check port bindings
-docker port lab-reverse-proxy
+# Check certificate validity
+curl -k -I https://dvwa.lab.local
+
+# Regenerate certificates if needed
+cd nginx/ssl && openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout lab.key -out lab.crt
+```
+
+#### Database Connectivity Issues
+```bash
+# Test MySQL connectivity
+docker exec lab-alpine-tools nc -zv 172.25.0.22 3306
+
+# Check database users
+docker exec lab-mysql mysql -u root -prootpass123 -e "SELECT User, Host FROM mysql.user;"
+
+# Reset database passwords
+docker exec lab-mysql mysql -u root -prootpass123 -e "ALTER USER 'dvwauser'@'%' IDENTIFIED BY 'dvwapass123';"
 ```
 
 ### Performance Issues
 
+#### Resource Usage
 ```bash
 # Monitor resource usage
 docker stats
 
-# Check WordPress performance
-docker exec lab-wordpress wp db optimize --allow-root
+# Check disk usage
+docker system df
 
-# Clear WordPress cache (if caching plugin installed)
-docker exec lab-wordpress wp cache flush --allow-root
+# Clean up unused resources
+docker system prune -a --volumes
+```
+
+#### Container Health
+```bash
+# Check container health
+docker-compose ps
+
+# View container logs
+docker-compose logs --tail=50 dvwa
+
+# Restart unhealthy containers
+docker-compose restart dvwa
 ```
 
 ## 📝 Changelog
+
+### Version 3.0.0 - Security Labs Integration
+
+- ✅ **Added DVWA (Damn Vulnerable Web Application)**
+  - Complete OWASP Top 10 vulnerabilities
+  - Multiple security levels (Low, Medium, High, Impossible)
+  - Dedicated MySQL database
+  - SSL-enabled access via https://dvwa.lab.local
+
+- ✅ **Integrated Security Tools**
+  - Alpine Tools container with nmap, curl, wget
+  - Ubuntu Tools container with comprehensive security toolkit
+  - Curl Scanner for specialized HTTP testing
+  - Interactive security shell access
+
+- ✅ **Security Testing Scripts**
+  - `scan-network.sh` - Automated network reconnaissance
+  - `security-scan.sh` - Comprehensive security assessment
+  - `kali-shell.sh` - Interactive security tools environment
+
+- ✅ **Enhanced Database Support**
+  - DVWA database integration with MySQL
+  - Weak credentials for educational purposes
+  - Multiple database schemas for different applications
+
+- ✅ **Improved Documentation**
+  - Comprehensive security testing guide
+  - Learning objectives for different skill levels
+  - Troubleshooting section for security labs
 
 ### Version 2.0.0 - WordPress Integration
 
@@ -745,35 +938,68 @@ docker exec lab-wordpress wp cache flush --allow-root
 ## 🎯 Quick Access URLs
 
 ### Main Services
+- **Lab Homepage**: https://lab.local
+- **WordPress**: https://wp.lab.local
+- **WordPress Admin**: https://wp.lab.local/wp-admin
 
-- **Lab Homepage**: <https://lab.local>
-- **WordPress**: <https://wp.lab.local>
-- **WordPress Admin**: <https://wp.lab.local/wp-admin>
+### Security Labs
+- **🛡️ DVWA (Vulnerable App)**: https://dvwa.lab.local
+- **Default Credentials**: admin/password
+- **Setup URL**: https://dvwa.lab.local/setup.php
 
 ### Virtual Hosts
-
-- **CI/CD Platform**: <https://jenkins.lab.local>
-- **API Gateway**: <https://api.lab.local>
-- **Admin Portal**: <https://admin.lab.local>
-- **E-commerce**: <https://shop.lab.local>
-- **Blog Platform**: <https://blog.lab.local>
-- **Monitoring**: <https://monitor.lab.local>
+- **CI/CD Platform**: https://jenkins.lab.local
+- **API Gateway**: https://api.lab.local
+- **Admin Portal**: https://admin.lab.local
+- **E-commerce**: https://shop.lab.local
+- **Blog Platform**: https://blog.lab.local
+- **Monitoring**: https://monitor.lab.local
 
 ### Monitoring & Management
-
-- **Grafana**: <http://172.25.0.31:3000> (admin/grafana123)
-- **Prometheus**: <http://172.25.0.30:9090>
-- **cAdvisor**: <http://172.25.0.33:8080>
+- **Grafana**: http://172.25.0.31:3000 (admin/grafana123)
+- **Prometheus**: http://172.25.0.30:9090
+- **cAdvisor**: http://172.25.0.33:8080
 
 ### Direct Database Access
+- **MySQL**: 172.25.0.22:3306 (root/rootpass123)
+- **PostgreSQL**: 172.25.0.20:5432 (labuser/labpass123)
+- **MongoDB**: 172.25.0.23:27017 (mongoadmin/mongopass123)
+- **Redis**: 172.25.0.21:6379 (redispass123)
 
-- **MySQL**: 172.25.0.22:3306
-- **PostgreSQL**: 172.25.0.20:5432
-- **MongoDB**: 172.25.0.23:27017
-- **Redis**: 172.25.0.21:6379
+### Security Tools Access
+```bash
+# Network reconnaissance
+./scripts/scan-network.sh
+
+# Security assessment
+./scripts/security-scan.sh dvwa.lab.local
+
+# Interactive security tools
+./scripts/kali-shell.sh
+
+# Direct container access
+docker exec -it lab-alpine-tools sh
+docker exec -it lab-ubuntu-tools bash
+```
 
 ---
 
-**Happy learning and testing!** 🚀
+## 🚨 Final Security Reminder
 
-This enterprise lab provides a comprehensive environment for learning modern web infrastructure, virtual hosting, SSL/TLS, database management, monitoring, and WordPress administration.
+**This laboratory contains intentionally vulnerable applications and weak security configurations designed exclusively for educational purposes.**
+
+### ⚠️ Do NOT:
+- Use in production environments
+- Connect to untrusted networks
+- Store sensitive data
+- Use default passwords in real applications
+
+### ✅ Do:
+- Use for learning cybersecurity concepts
+- Practice ethical hacking techniques
+- Understand vulnerability mechanics
+- Learn secure coding practices
+
+**Happy learning and ethical hacking!** 🚀
+
+This comprehensive security laboratory provides hands-on experience with real vulnerabilities in a safe, controlled environment. Perfect for cybersecurity students, developers learning secure coding, and professionals practicing penetration testing techniques.

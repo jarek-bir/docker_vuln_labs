@@ -93,6 +93,58 @@ services:
     depends_on:
       - mysql
 
+  # Vulnerability Labs
+  dvwa:
+    image: vulnerables/web-dvwa
+    container_name: lab-dvwa
+    environment:
+      - MYSQL_HOSTNAME=lab-mysql
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USERNAME=dvwauser
+      - MYSQL_PASSWORD=dvwapass123
+      - RECAPTCHA_PRIV_KEY=
+      - RECAPTCHA_PUB_KEY=
+    networks:
+      labnet:
+        ipv4_address: 172.25.0.40
+    depends_on:
+      - mysql
+
+  # Recon & Scanning Tools
+  alpine-tools:
+    image: alpine:latest
+    container_name: lab-alpine-tools
+    command: sh -c "apk add --no-cache nmap curl wget && tail -f /dev/null"
+    volumes:
+      - alpine_tools_data:/root
+      - ./scripts:/opt/scripts
+    networks:
+      labnet:
+        ipv4_address: 172.25.0.50
+    tty: true
+    stdin_open: true
+
+  ubuntu-tools:
+    image: ubuntu:22.04
+    container_name: lab-ubuntu-tools
+    command: bash -c "apt update && apt install -y nmap curl wget netcat-openbsd && tail -f /dev/null"
+    volumes:
+      - ubuntu_tools_data:/root
+    networks:
+      labnet:
+        ipv4_address: 172.25.0.52
+    tty: true
+    stdin_open: true
+
+  curl-scanner:
+    image: curlimages/curl:latest
+    container_name: lab-curl-scanner
+    command: tail -f /dev/null
+    networks:
+      labnet:
+        ipv4_address: 172.25.0.53
+    tty: true
+
   reverse-proxy:
     image: nginx:alpine
     container_name: lab-reverse-proxy
@@ -263,3 +315,5 @@ volumes:
   prometheus_data:
   grafana_data:
   wordpress_data:
+  alpine_tools_data:
+  ubuntu_tools_data:
